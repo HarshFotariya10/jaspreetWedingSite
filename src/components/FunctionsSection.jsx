@@ -1,4 +1,4 @@
-import { useRef } from 'react';
+import { useEffect, useRef } from 'react';
 
 const EVENTS = [
   {
@@ -45,6 +45,26 @@ const EVENTS = [
 
 export default function FunctionsSection() {
   const trackRef = useRef(null);
+  const pausedRef = useRef(false);
+
+  useEffect(() => {
+    const track = trackRef.current;
+    if (!track) return;
+
+    const id = setInterval(() => {
+      if (pausedRef.current) return;
+      const firstCard = track.firstElementChild;
+      const step = firstCard ? firstCard.offsetWidth + 18 : 310;
+      const atEnd = track.scrollLeft + track.clientWidth >= track.scrollWidth - 12;
+      if (atEnd) {
+        track.scrollTo({ left: 0, behavior: 'smooth' });
+      } else {
+        track.scrollBy({ left: step, behavior: 'smooth' });
+      }
+    }, 3800);
+
+    return () => clearInterval(id);
+  }, []);
 
   function scrollBy(delta) {
     if (trackRef.current) {
@@ -60,7 +80,14 @@ export default function FunctionsSection() {
       </div>
 
       <div className="functions__viewport">
-        <div className="functions__track" ref={trackRef}>
+        <div
+          className="functions__track"
+          ref={trackRef}
+          onMouseEnter={() => { pausedRef.current = true; }}
+          onMouseLeave={() => { pausedRef.current = false; }}
+          onTouchStart={() => { pausedRef.current = true; }}
+          onTouchEnd={() => { setTimeout(() => { pausedRef.current = false; }, 4000); }}
+        >
           {EVENTS.map((ev) => (
             <figure className="function" key={ev.id}>
               <div className={`function__frame function__frame--${ev.id}`}>
