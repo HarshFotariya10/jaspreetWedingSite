@@ -129,8 +129,6 @@ export default function FunctionsSection() {
           </svg>
         </button>
       </div>
-
-      <p className="functions__hint">Swipe or scroll sideways to see all celebrations</p>
     </section>
   );
 }

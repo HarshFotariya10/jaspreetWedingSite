@@ -79,8 +79,6 @@ export default function MemoriesSection() {
           </div>
         ))}
       </div>
-
-      <p className="memories__hint">Auto-playing &bull; Swipe to explore</p>
     </section>
   );
 }

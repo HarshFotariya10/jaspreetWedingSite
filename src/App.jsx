@@ -6,7 +6,6 @@ import MemoriesSection from './components/MemoriesSection';
 import FunctionsSection from './components/FunctionsSection';
 import VenueSection from './components/VenueSection';
 import BlessingsSection from './components/BlessingsSection';
-import RsvpSection from './components/RsvpSection';
 import MusicToggle from './components/MusicToggle';
 
 export default function App() {
@@ -14,7 +13,7 @@ export default function App() {
   const [musicPlaying, setMusicPlaying] = useState(false);
 
   useEffect(() => {
-    const targets = document.querySelectorAll('.save-date, .memories, .functions, .venue, .blessings, .rsvp');
+    const targets = document.querySelectorAll('.save-date, .memories, .functions, .venue, .blessings');
     if (!('IntersectionObserver' in window)) {
       targets.forEach((el) => el.classList.add('is-inview'));
       return;
@@ -64,7 +63,6 @@ export default function App() {
       <FunctionsSection />
       <VenueSection />
       <BlessingsSection />
-      <RsvpSection />
       <footer className="design-credit" aria-label="Wedding footer">
         <p className="design-credit__ikonkar" lang="pa">&#x0A74;</p>
         <p>
