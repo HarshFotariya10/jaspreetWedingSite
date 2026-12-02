@@ -75,9 +75,9 @@ export default function HeroSection() {
           <div className="reveal" style={{ animationDelay: '.12s' }}>
             <p className="eyebrow">Wedding Invitation</p>
             <p className="parents parents--small">
-              [Mahendra Singh Arora &amp; Harjit Kaur Arora
+              Mahendra Singh Arora &amp; Harjit Kaur Arora
               <br />
-              <span>(Late. Mangalsingh Arora &amp; Sheela Devi Arora)</span>]
+              <span>(Late. Mangalsingh Arora &amp; Sheela Devi Arora)</span>
             </p>
           </div>
 
