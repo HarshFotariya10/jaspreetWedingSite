@@ -1,87 +1,22 @@
-import { useEffect, useRef, useState } from 'react';
+const WEEKDAYS = ['Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa', 'Su'];
 
-const PETALS = Array.from({ length: 20 }, (_, i) => ({
-  id: i,
-  left: `${(i * 5 + 3) % 98}%`,
-  duration: `${3 + (i % 4) * 0.8}s`,
-  delay: `${(i % 5) * 0.3}s`,
-  drift: `${(i % 2 === 0 ? 1 : -1) * (25 + (i % 3) * 20)}px`,
-}));
+// January 2027 starts on Friday (4 empty Mon-Thu cells before 1..31)
+const CALENDAR_CELLS = [
+  null, null, null, null, 1, 2, 3,
+  4, 5, 6, 7, 8, 9, 10,
+  11, 12, 13, 14, 15, 16, 17,
+  18, 19, 20, 21, 22, 23, 24,
+  25, 26, 27, 28, 29, 30, 31,
+];
+
+const GOOGLE_CALENDAR_URL =
+  'https://calendar.google.com/calendar/render?action=TEMPLATE' +
+  '&text=Jaspreet+Kaur+Arora+%26+Deepak+Chandravanshi+Wedding' +
+  '&dates=20270125T043000Z/20270126T180000Z' +
+  '&details=With+the+divine+blessings+of+Waheguru+Ji.+%23DeepInLoveWithJas' +
+  '&location=ONGC+Community+Hall,+Chandkheda,+Ahmedabad,+Gujarat+380005';
 
 export default function SaveDateSection() {
-  const canvasRef = useRef(null);
-  const drawingRef = useRef(false);
-  const [petalsActive, setPetalsActive] = useState(false);
-  const [revealed, setRevealed] = useState(false);
-
-  useEffect(() => {
-    const canvas = canvasRef.current;
-    if (!canvas) return;
-    const ctx = canvas.getContext('2d');
-    const w = canvas.width;
-    const h = canvas.height;
-
-    // Rich brushed metallic gold foil with subtle sparkle specks
-    const grad = ctx.createLinearGradient(0, 0, w, h);
-    grad.addColorStop(0, '#a87420');
-    grad.addColorStop(0.28, '#e9c76b');
-    grad.addColorStop(0.52, '#fff0b8');
-    grad.addColorStop(0.75, '#cfa03c');
-    grad.addColorStop(1, '#9b691a');
-    ctx.fillStyle = grad;
-    ctx.fillRect(0, 0, w, h);
-
-    // Subtle metallic diagonal sheen lines
-    ctx.strokeStyle = 'rgba(255, 255, 255, 0.14)';
-    ctx.lineWidth = 1;
-    for (let x = -h; x < w + h; x += 14) {
-      ctx.beginPath();
-      ctx.moveTo(x, 0);
-      ctx.lineTo(x + h, h);
-      ctx.stroke();
-    }
-
-    // Inner delicate border
-    ctx.strokeStyle = 'rgba(92, 18, 27, 0.32)';
-    ctx.lineWidth = 1.5;
-    ctx.strokeRect(10, 10, w - 20, h - 20);
-
-    // Clean prompt without spoiling the date before scratching
-    ctx.fillStyle = 'rgba(72, 14, 21, 0.85)';
-    ctx.font = '600 15px "Cinzel", Georgia, serif';
-    ctx.textAlign = 'center';
-    ctx.fillText('SCRATCH TO REVEAL', w / 2, h / 2 - 2);
-    ctx.font = 'italic 14px "Cormorant Garamond", Georgia, serif';
-    ctx.fillText('Save Our Special Day', w / 2, h / 2 + 20);
-  }, []);
-
-  function scratchAt(e) {
-    const canvas = canvasRef.current;
-    if (!canvas) return;
-    const ctx = canvas.getContext('2d');
-    const rect = canvas.getBoundingClientRect();
-    const x = ((e.clientX - rect.left) / rect.width) * canvas.width;
-    const y = ((e.clientY - rect.top) / rect.height) * canvas.height;
-    ctx.globalCompositeOperation = 'destination-out';
-    ctx.beginPath();
-    ctx.arc(x, y, 22, 0, Math.PI * 2);
-    ctx.fill();
-  }
-
-  function checkReveal() {
-    const canvas = canvasRef.current;
-    if (!canvas || revealed) return;
-    const ctx = canvas.getContext('2d');
-    const data = ctx.getImageData(0, 0, canvas.width, canvas.height).data;
-    let cleared = 0;
-    let total = 0;
-    for (let i = 3; i < data.length; i += 16) {
-      total++;
-      if (data[i] < 128) cleared++;
-    }
-    if (cleared / total > 0.36) setRevealed(true);
-  }
-
   return (
     <section className="save-date">
       <img
@@ -93,55 +28,67 @@ export default function SaveDateSection() {
       />
       <div className="save-date__scrim" />
 
-      {petalsActive && (
-        <div className="petals" aria-hidden="true">
-          {PETALS.map((p) => (
-            <span
-              key={p.id}
-              className="petal"
-              style={{
-                left: p.left,
-                animationDuration: p.duration,
-                animationDelay: p.delay,
-                '--drift': p.drift,
-              }}
-            />
-          ))}
-        </div>
-      )}
-
       <div className="save-date__inner">
         <p className="save-date__eyebrow">Save the date</p>
         <h2 className="save-date__names">Jaspreet &amp; Deepak</h2>
 
-        <div className={`scratch${revealed ? ' is-revealed' : ''}`}>
-          <div className="scratch__reveal">
-            <p className="scratch__label">Shubh Vivah</p>
-            <p className="scratch__date">26 &bull; 01 &bull; 2027</p>
-            <p className="scratch__sub">26th January 2027 &bull; Ahmedabad</p>
-            <p className="scratch__tag">#DeepInLoveWithJas</p>
+        <div className="glass-cal">
+          <div className="glass-cal__head">
+            <span>January 2027</span>
+            <span className="glass-cal__tag">#DeepInLoveWithJas</span>
           </div>
-          <canvas
-            ref={canvasRef}
-            className="scratch__canvas"
-            width={300}
-            height={146}
-            onPointerDown={(e) => {
-              drawingRef.current = true;
-              e.currentTarget.setPointerCapture(e.pointerId);
-              if (!petalsActive) setPetalsActive(true);
-              scratchAt(e);
-            }}
-            onPointerMove={(e) => {
-              if (drawingRef.current) scratchAt(e);
-            }}
-            onPointerUp={() => {
-              if (!drawingRef.current) return;
-              drawingRef.current = false;
-              checkReveal();
-            }}
-          />
+
+          <div className="glass-cal__grid" role="grid" aria-label="January 2027 calendar">
+            {WEEKDAYS.map((day) => (
+              <span className="glass-cal__weekday" key={day}>
+                {day}
+              </span>
+            ))}
+
+            {CALENDAR_CELLS.map((num, idx) => {
+              if (!num) {
+                return <span className="glass-cal__empty" key={`e-${idx}`} />;
+              }
+              const isHaldi = num === 25;
+              const isWedding = num === 26;
+              return (
+                <span
+                  key={num}
+                  className={`glass-cal__day${isHaldi ? ' is-celebration' : ''}${
+                    isWedding ? ' is-wedding' : ''
+                  }`}
+                >
+                  {isWedding && (
+                    <svg className="glass-cal__heart" viewBox="0 0 24 24" aria-hidden="true">
+                      <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z" />
+                    </svg>
+                  )}
+                  <span>{num}</span>
+                </span>
+              );
+            })}
+          </div>
+
+          <div className="glass-cal__legend">
+            <span>25 Jan &bull; Haldi &amp; Jaggo</span>
+            <span>26 Jan &bull; Shadi &amp; Reception</span>
+          </div>
         </div>
+
+        <a
+          className="cal-btn"
+          href={GOOGLE_CALENDAR_URL}
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+            <rect x="3" y="4" width="18" height="18" rx="2" ry="2" />
+            <line x1="16" y1="2" x2="16" y2="6" />
+            <line x1="8" y1="2" x2="8" y2="6" />
+            <line x1="3" y1="10" x2="21" y2="10" />
+          </svg>
+          Add to Google Calendar
+        </a>
       </div>
     </section>
   );
