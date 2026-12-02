@@ -20,20 +20,39 @@ export default function SaveDateSection() {
     const ctx = canvas.getContext('2d');
     const w = canvas.width;
     const h = canvas.height;
+
+    // Rich brushed metallic gold foil with subtle sparkle specks
     const grad = ctx.createLinearGradient(0, 0, w, h);
-    grad.addColorStop(0, '#c89436');
-    grad.addColorStop(0.35, '#f0d48a');
-    grad.addColorStop(0.65, '#b88224');
-    grad.addColorStop(1, '#e7c46f');
+    grad.addColorStop(0, '#a87420');
+    grad.addColorStop(0.28, '#e9c76b');
+    grad.addColorStop(0.52, '#fff0b8');
+    grad.addColorStop(0.75, '#cfa03c');
+    grad.addColorStop(1, '#9b691a');
     ctx.fillStyle = grad;
     ctx.fillRect(0, 0, w, h);
 
-    ctx.fillStyle = 'rgba(92, 18, 27, 0.75)';
-    ctx.font = '600 16px "Cinzel", Georgia, serif';
+    // Subtle metallic diagonal sheen lines
+    ctx.strokeStyle = 'rgba(255, 255, 255, 0.14)';
+    ctx.lineWidth = 1;
+    for (let x = -h; x < w + h; x += 14) {
+      ctx.beginPath();
+      ctx.moveTo(x, 0);
+      ctx.lineTo(x + h, h);
+      ctx.stroke();
+    }
+
+    // Inner delicate border
+    ctx.strokeStyle = 'rgba(92, 18, 27, 0.32)';
+    ctx.lineWidth = 1.5;
+    ctx.strokeRect(10, 10, w - 20, h - 20);
+
+    // Clean prompt without spoiling the date before scratching
+    ctx.fillStyle = 'rgba(72, 14, 21, 0.85)';
+    ctx.font = '600 15px "Cinzel", Georgia, serif';
     ctx.textAlign = 'center';
-    ctx.fillText('SCRATCH TO REVEAL', w / 2, h / 2 - 4);
+    ctx.fillText('SCRATCH TO REVEAL', w / 2, h / 2 - 2);
     ctx.font = 'italic 14px "Cormorant Garamond", Georgia, serif';
-    ctx.fillText('26th January 2027', w / 2, h / 2 + 20);
+    ctx.fillText('Save Our Special Day', w / 2, h / 2 + 20);
   }, []);
 
   function scratchAt(e) {
@@ -60,7 +79,7 @@ export default function SaveDateSection() {
       total++;
       if (data[i] < 128) cleared++;
     }
-    if (cleared / total > 0.42) setRevealed(true);
+    if (cleared / total > 0.36) setRevealed(true);
   }
 
   return (
@@ -105,8 +124,8 @@ export default function SaveDateSection() {
           <canvas
             ref={canvasRef}
             className="scratch__canvas"
-            width={320}
-            height={190}
+            width={300}
+            height={146}
             onPointerDown={(e) => {
               drawingRef.current = true;
               e.currentTarget.setPointerCapture(e.pointerId);
@@ -123,14 +142,7 @@ export default function SaveDateSection() {
             }}
           />
         </div>
-
-        <p className="save-date__hint">
-          {revealed
-            ? 'Save the date: 26th January 2027!'
-            : 'Scratch the golden foil to reveal the date'}
-        </p>
       </div>
     </section>
   );
 }
-
