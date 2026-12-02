@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 
 const MEMORIES = [
   {
@@ -29,27 +29,41 @@ const MEMORIES = [
 ];
 
 export default function MemoriesSection() {
-  const trackRef = useRef(null);
+  const [active, setActive] = useState(0);
   const pausedRef = useRef(false);
+  const touchStartX = useRef(0);
+
+  const total = MEMORIES.length;
 
   useEffect(() => {
-    const track = trackRef.current;
-    if (!track) return;
-
     const id = setInterval(() => {
-      if (pausedRef.current) return;
-      const firstCard = track.firstElementChild;
-      const step = firstCard ? firstCard.offsetWidth + 18 : 340;
-      const atEnd = track.scrollLeft + track.clientWidth >= track.scrollWidth - 12;
-      if (atEnd) {
-        track.scrollTo({ left: 0, behavior: 'smooth' });
-      } else {
-        track.scrollBy({ left: step, behavior: 'smooth' });
+      if (!pausedRef.current) {
+        setActive((prev) => (prev + 1) % total);
       }
-    }, 3200);
-
+    }, 3600);
     return () => clearInterval(id);
-  }, []);
+  }, [total]);
+
+  function getOffset(index) {
+    let diff = index - active;
+    if (diff > total / 2) diff -= total;
+    if (diff < -total / 2) diff += total;
+    return diff;
+  }
+
+  function handleTouchStart(e) {
+    pausedRef.current = true;
+    touchStartX.current = e.touches[0].clientX;
+  }
+
+  function handleTouchEnd(e) {
+    const dx = e.changedTouches[0].clientX - touchStartX.current;
+    if (dx < -40) setActive((prev) => (prev + 1) % total);
+    else if (dx > 40) setActive((prev) => (prev - 1 + total) % total);
+    setTimeout(() => {
+      pausedRef.current = false;
+    }, 4000);
+  }
 
   return (
     <section className="memories">
@@ -59,25 +73,64 @@ export default function MemoriesSection() {
       </div>
 
       <div
-        className="memories__track"
-        ref={trackRef}
+        className="coverflow"
         onMouseEnter={() => { pausedRef.current = true; }}
         onMouseLeave={() => { pausedRef.current = false; }}
-        onTouchStart={() => { pausedRef.current = true; }}
-        onTouchEnd={() => { setTimeout(() => { pausedRef.current = false; }, 4000); }}
+        onTouchStart={handleTouchStart}
+        onTouchEnd={handleTouchEnd}
       >
-        {MEMORIES.map((item) => (
-          <div className="memories__item" key={item.src}>
-            <img
-              src={item.src}
-              alt={item.alt}
-              loading="lazy"
-              decoding="async"
-              draggable="false"
+        <div className="coverflow__stage">
+          {MEMORIES.map((item, idx) => {
+            const offset = getOffset(idx);
+            const abs = Math.abs(offset);
+            const isHidden = abs > 2;
+            const cls =
+              offset === 0
+                ? 'is-center'
+                : offset === -1
+                ? 'is-left'
+                : offset === 1
+                ? 'is-right'
+                : offset < -1
+                ? 'is-far-left'
+                : 'is-far-right';
+
+            return (
+              <div
+                key={item.src}
+                className={`coverflow__card ${cls}${isHidden ? ' is-hidden' : ''}`}
+                onClick={() => setActive(idx)}
+                role="button"
+                tabIndex={0}
+                aria-label={item.alt}
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter' || e.key === ' ') setActive(idx);
+                }}
+              >
+                <img
+                  src={item.src}
+                  alt={item.alt}
+                  loading="lazy"
+                  decoding="async"
+                  draggable="false"
+                />
+                <span className="coverflow__caption">{item.caption}</span>
+              </div>
+            );
+          })}
+        </div>
+
+        <div className="coverflow__dots" aria-label="Slide pagination">
+          {MEMORIES.map((item, idx) => (
+            <button
+              key={item.src}
+              type="button"
+              className={`coverflow__dot${idx === active ? ' is-active' : ''}`}
+              onClick={() => setActive(idx)}
+              aria-label={`View photo ${idx + 1}`}
             />
-            <span className="memories__caption">{item.caption}</span>
-          </div>
-        ))}
+          ))}
+        </div>
       </div>
     </section>
   );
