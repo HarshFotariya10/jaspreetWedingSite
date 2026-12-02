@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import EntryIntro from './components/EntryIntro';
+import FloatingPetals from './components/FloatingPetals';
 import HeroSection from './components/HeroSection';
 import SaveDateSection from './components/SaveDateSection';
 import MemoriesSection from './components/MemoriesSection';
@@ -56,6 +57,7 @@ export default function App() {
     <>
       <audio ref={audioRef} src="/audio/wedding-song.mp3" loop preload="auto" />
       <EntryIntro onStart={startMusic} />
+      <FloatingPetals />
       <MusicToggle playing={musicPlaying} onToggle={toggleMusic} />
       <HeroSection />
       <SaveDateSection />

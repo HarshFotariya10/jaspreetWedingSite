@@ -1,14 +1,3 @@
-const WEEKDAYS = ['Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa', 'Su'];
-
-// January 2027 starts on Friday (4 empty Mon-Thu cells before 1..31)
-const CALENDAR_CELLS = [
-  null, null, null, null, 1, 2, 3,
-  4, 5, 6, 7, 8, 9, 10,
-  11, 12, 13, 14, 15, 16, 17,
-  18, 19, 20, 21, 22, 23, 24,
-  25, 26, 27, 28, 29, 30, 31,
-];
-
 const GOOGLE_CALENDAR_URL =
   'https://calendar.google.com/calendar/render?action=TEMPLATE' +
   '&text=Jaspreet+Kaur+Arora+%26+Deepak+Chandravanshi+Wedding' +
@@ -32,47 +21,25 @@ export default function SaveDateSection() {
         <p className="save-date__eyebrow">Save the date</p>
         <h2 className="save-date__names">Jaspreet &amp; Deepak</h2>
 
-        <div className="glass-cal">
-          <div className="glass-cal__head">
-            <span>January 2027</span>
-            <span className="glass-cal__tag">#DeepInLoveWithJas</span>
+        <div className="airy-date-card">
+          <div className="airy-date-card__ornament" aria-hidden="true">
+            &#10022; &bull; &#9829; &bull; &#10022;
           </div>
-
-          <div className="glass-cal__grid" role="grid" aria-label="January 2027 calendar">
-            {WEEKDAYS.map((day) => (
-              <span className="glass-cal__weekday" key={day}>
-                {day}
-              </span>
-            ))}
-
-            {CALENDAR_CELLS.map((num, idx) => {
-              if (!num) {
-                return <span className="glass-cal__empty" key={`e-${idx}`} />;
-              }
-              const isHaldi = num === 25;
-              const isWedding = num === 26;
-              return (
-                <span
-                  key={num}
-                  className={`glass-cal__day${isHaldi ? ' is-celebration' : ''}${
-                    isWedding ? ' is-wedding' : ''
-                  }`}
-                >
-                  {isWedding && (
-                    <svg className="glass-cal__heart" viewBox="0 0 24 24" aria-hidden="true">
-                      <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z" />
-                    </svg>
-                  )}
-                  <span>{num}</span>
-                </span>
-              );
-            })}
+          <p className="airy-date-card__month">January 2027</p>
+          <div className="airy-date-card__dates">
+            <div className="airy-date-card__pill">
+              <span className="airy-date-card__num">25</span>
+              <span className="airy-date-card__label">Haldi &amp; Jaggo</span>
+            </div>
+            <div className="airy-date-card__divider" aria-hidden="true">&amp;</div>
+            <div className="airy-date-card__pill is-main">
+              <span className="airy-date-card__num">26</span>
+              <span className="airy-date-card__label">Shadi &amp; Reception</span>
+            </div>
           </div>
-
-          <div className="glass-cal__legend">
-            <span>25 Jan &bull; Haldi &amp; Jaggo</span>
-            <span>26 Jan &bull; Shadi &amp; Reception</span>
-          </div>
+          <p className="airy-date-card__place">
+            Sri Harmandir Sahib Blessings &bull; Ahmedabad
+          </p>
         </div>
 
         <a
