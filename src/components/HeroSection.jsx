@@ -77,7 +77,7 @@ export default function HeroSection() {
             <p className="parents parents--small">
               Mahendra Singh Arora &amp; Harjit Kaur Arora
               <br />
-              <span>(Late. Mangalsingh Arora &amp; Sheela Devi Arora)</span>
+              <span>Late. Mangalsingh Arora &amp; Sheela Devi Arora</span>
             </p>
           </div>
 
